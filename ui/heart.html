@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Heart Disease Predictor</title>
+  <link rel="stylesheet" href="style.css" />
+   <link rel="website icon" href="C:\projects\disease-predictor\ui\Gemini_Generated_Image_8w7ruz8w7ruz8w7r.png">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Heart Disease Predictor</h1>
+
+      <div class="grid">
+        <div class="field"><label>Age</label><input id="Age" type="number" value="63"></div>
+        <div class="field"><label>Sex (0=female, 1=male)</label><input id="Sex" type="number" min="0" max="1" value="1"></div>
+
+        <div class="field">
+          <label>ChestPain</label>
+          <select id="ChestPain">
+            <option value="typical" selected>typical</option>
+            <option value="nontypical">nontypical</option>
+            <option value="nonanginal">nonanginal</option>
+            <option value="asymptomatic">asymptomatic</option>
+          </select>
+        </div>
+
+        <div class="field"><label>RestBP</label><input id="RestBP" type="number" value="145"></div>
+        <div class="field"><label>Chol</label><input id="Chol" type="number" value="233"></div>
+        <div class="field"><label>Fbs (0/1)</label><input id="Fbs" type="number" min="0" max="1" value="1"></div>
+
+        <div class="field"><label>RestECG (0/1/2)</label><input id="RestECG" type="number" min="0" max="2" value="2"></div>
+        <div class="field"><label>MaxHR</label><input id="MaxHR" type="number" value="150"></div>
+
+        <div class="field"><label>ExAng (0/1)</label><input id="ExAng" type="number" min="0" max="1" value="0"></div>
+        <div class="field"><label>Oldpeak</label><input id="Oldpeak" type="number" step="0.1" value="2.3"></div>
+
+        <div class="field"><label>Slope (1/2/3)</label><input id="Slope" type="number" min="1" max="3" value="3"></div>
+        <div class="field"><label>Ca</label><input id="Ca" type="number" step="0.1" value="0"></div>
+
+        <div class="field">
+          <label>Thal</label>
+          <select id="Thal">
+            <option value="normal">normal</option>
+            <option value="fixed" selected>fixed</option>
+            <option value="reversable">reversable</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="predict()">Predict</button>
+        <button class="btn-secondary" onclick="fillExample()">Fill Example</button>
+      </div>
+
+    </div>
+
+    <div class="card">
+      <h1>Output</h1>
+
+      <div class="kpi">
+        <div class="badge" id="riskBadge">
+          <span class="dot" id="riskDot"></span>
+          <span id="riskText">No prediction yet</span>
+        </div>
+
+        <div class="badge">
+          <span class="dot"></span>
+          <span id="probText">Probabilities: </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getPayload() {
+      return {
+        Age: Number(document.getElementById("Age").value),
+        Sex: Number(document.getElementById("Sex").value),
+        ChestPain: document.getElementById("ChestPain").value,
+        RestBP: Number(document.getElementById("RestBP").value),
+        Chol: Number(document.getElementById("Chol").value),
+        Fbs: Number(document.getElementById("Fbs").value),
+        RestECG: Number(document.getElementById("RestECG").value),
+        MaxHR: Number(document.getElementById("MaxHR").value),
+        ExAng: Number(document.getElementById("ExAng").value),
+        Oldpeak: Number(document.getElementById("Oldpeak").value),
+        Slope: Number(document.getElementById("Slope").value),
+        Ca: Number(document.getElementById("Ca").value),
+        Thal: document.getElementById("Thal").value
+      };
+    }
+
+    function setBadge(pred, probs) {
+      const dot = document.getElementById("riskDot");
+      const text = document.getElementById("riskText");
+      if (pred === 1) {
+        dot.classList.add("danger");
+        text.textContent = "RISK (Risk of Heart Disease)";
+      } else {
+        dot.classList.remove("danger");
+        text.textContent = "LOW RISK (No Heart Disease)";
+      }
+      document.getElementById("probText").textContent =
+        `Probabilities: No Heart Disease=${probs[0].toFixed(2)},
+               Risk of Heart Disease=${probs[1].toFixed(2)}`;
+    }
+
+    async function predict() {
+      const payload = getPayload();
+
+      const res = await fetch("http://127.0.0.1:8000/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+
+      if (typeof data.prediction === "number" && Array.isArray(data.probabilities)) {
+        setBadge(data.prediction, data.probabilities);
+      }
+    }
+
+    function fillExample() {
+      document.getElementById("Age").value = 63;
+      document.getElementById("Sex").value = 1;
+      document.getElementById("ChestPain").value = "typical";
+      document.getElementById("RestBP").value = 145;
+      document.getElementById("Chol").value = 233;
+      document.getElementById("Fbs").value = 1;
+      document.getElementById("RestECG").value = 2;
+      document.getElementById("MaxHR").value = 150;
+      document.getElementById("ExAng").value = 0;
+      document.getElementById("Oldpeak").value = 2.3;
+      document.getElementById("Slope").value = 3;
+      document.getElementById("Ca").value = 0;
+      document.getElementById("Thal").value = "fixed";
+    }
+  </script>
+</body>
+</html>
