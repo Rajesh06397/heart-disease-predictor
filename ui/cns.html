@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Simple Diffie–Hellman Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    .box { border: 1px solid #ddd; padding: 12px; border-radius: 10px; margin-bottom: 12px; }
+    button { padding: 8px 10px; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <h3>Diffie–Hellman (Simple)</h3>
+
+  <div class="box">
+    <button id="go">Generate + Exchange</button>
+  </div>
+
+  <div class="box">
+    <b>Public parameters</b><br />
+    p (prime): <span id="p" class="mono"></span><br />
+    g (base): <span id="g" class="mono"></span>
+  </div>
+
+  <div class="box">
+    <b>Alice (You)</b><br />
+    secret a: <span id="a" class="mono"></span><br />
+    public A = g^a mod p: <span id="A" class="mono"></span>
+  </div>
+
+  <div class="box">
+    <b>Bob (App)</b><br />
+    secret b: <span id="b" class="mono"></span><br />
+    public B = g^b mod p: <span id="B" class="mono"></span>
+  </div>
+
+  <div class="box">
+    <b>Shared secret</b><br />
+    Alice computes s = B^a mod p: <span id="s1" class="mono"></span><br />
+    Bob computes s = A^b mod p: <span id="s2" class="mono"></span><br />
+    Match? <span id="match"></span>
+  </div>
+
+  <script>
+    // Small numbers for simplicity (NOT secure). Demo only.
+    const p = 23n;  // prime
+    const g = 5n;   // generator
+
+    function modPow(base, exp, mod) {
+      let result = 1n;
+      base %= mod;
+      while (exp > 0n) {
+        if (exp & 1n) result = (result * base) % mod;
+        exp >>= 1n;
+        base = (base * base) % mod;
+      }
+      return result;
+    }
+
+    function randInt(min, max) {
+      // returns a BigInt in [min, max]
+      const range = Number(max - min + 1n);
+      const r = crypto.getRandomValues(new Uint32Array(1))[0] % range;
+      return min + BigInt(r);
+    }
+
+    document.getElementById("p").textContent = p.toString();
+    document.getElementById("g").textContent = g.toString();
+
+    document.getElementById("go").addEventListener("click", () => {
+      // Alice secret and public
+      const a = randInt(1n, 10n);
+      const A = modPow(g, a, p);
+
+      // Bob secret and public
+      const b = randInt(1n, 10n);
+      const B = modPow(g, b, p);
+
+      // Shared secret computed both ways
+      const s1 = modPow(B, a, p); // Alice
+      const s2 = modPow(A, b, p); // Bob
+
+      document.getElementById("a").textContent = a.toString();
+      document.getElementById("A").textContent = A.toString();
+      document.getElementById("b").textContent = b.toString();
+      document.getElementById("B").textContent = B.toString();
+      document.getElementById("s1").textContent = s1.toString();
+      document.getElementById("s2").textContent = s2.toString();
+
+      document.getElementById("match").textContent =
+        (s1 === s2) ? "Yes ✅" : "No ❌";
+    });
+  </script>
+</body>
+</html>
